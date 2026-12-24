@@ -7,3 +7,5 @@
 .message{max-width:100%}.bubble{max-width:min(620px,56vw)}.file-card{min-width:240px}.file-meta{min-width:0}@media(max-width:980px){.bubble{max-width:57vw}}@media(max-width:640px){.bubble{max-width:78vw}.file-card{min-width:min(245px,65vw)}.file-meta b{max-width:160px}}
 .admin-user{display:flex;align-items:center;justify-content:space-between;gap:10px}.admin-user button{padding:5px 9px;font-size:11px}
 .preview-warning{color:#fbc66b!important;border:1px solid #9e753c;padding:12px;border-radius:10px;line-height:1.5}
+
+.admin-signup{color:var(--muted);margin:8px 0;font-size:12px}.admin-signup summary{cursor:pointer;padding:8px 0}

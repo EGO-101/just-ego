@@ -43,7 +43,8 @@ if(!db.prepare('PRAGMA table_info(users)').all().some(x=>x.name==='disabled'))db
 const q=(sql,...a)=>db.prepare(sql).get(...a), all=(sql,...a)=>db.prepare(sql).all(...a), run=(sql,...a)=>db.prepare(sql).run(...a);
 const now=()=>Date.now(), id=()=>randomBytes(16).toString('hex'), sha=x=>createHash('sha256').update(x).digest('hex');
 const argon=promisify(argon2);
-const pw=(password,salt)=>argon('argon2id',{message:Buffer.from(password),nonce:Buffer.from(salt,'hex'),parallelism:1,tagLength:32,memory:65536,passes:3});
+let kdfActive=0;
+const pw=async(password,salt)=>{if(kdfActive>=2)fail(429,'Too many authentication requests. Retry shortly.');kdfActive++;try{return await argon('argon2id',{message:Buffer.from(password),nonce:Buffer.from(salt,'hex'),parallelism:1,tagLength:32,memory:65536,passes:3});}finally{kdfActive--;}};
 const fail=(status,msg)=>{const e=Error(msg);e.statusCode=status;throw e};
 const audit=(uid,event,detail='')=>run('INSERT INTO audit(uid,event,detail,created) VALUES(?,?,?,?)',uid,event,String(detail).slice(0,500),now());
 const setting=key=>q('SELECT value FROM settings WHERE name=?',key).value;
@@ -88,12 +89,17 @@ const authRate={config:{rateLimit:{max:10,timeWindow:'1 minute'}}};
 app.post('/api/register',authRate,async(req,rep)=>{
   const [u,p]=credentials(req.body);
   const display=(typeof req.body.display==='string'?req.body.display:u).trim();
-  if(process.env.REGISTRATION_TOKEN && (preview||q('SELECT COUNT(*) n FROM users').n>0) && req.body.invite!==process.env.REGISTRATION_TOKEN)fail(403,'Taklif kodi talab qilinadi');
+  const adminRequest=preview && typeof req.body.invite==='string' && req.body.invite===process.env.REGISTRATION_TOKEN;
+  if(!preview && process.env.REGISTRATION_TOKEN && q('SELECT COUNT(*) n FROM users').n>0 && req.body.invite!==process.env.REGISTRATION_TOKEN)fail(403,'Taklif kodi talab qilinadi');
+  if(preview && !adminRequest && q('SELECT COUNT(*) n FROM users').n>=50)fail(429,'Preview account limit reached.');
   if(!validateString(display,60)||!display)fail(400,'Ism noto‘g‘ri');
   if(q('SELECT 1 FROM users WHERE username=?',u))fail(409,'Login band');
   const salt=randomBytes(16).toString('hex'), hash=(await pw(p,salt)).toString('hex');
-  const uid=id(); 
-  try{run('INSERT INTO users(id,username,display,salt,hash,admin,created) VALUES(?,?,?,?,?,(SELECT CASE WHEN COUNT(*)=0 THEN 1 ELSE 0 END FROM users),?)',uid,u,display,salt,hash,now());}catch(e){if(e.code?.startsWith('ERR_SQLITE'))fail(409,'Login band');throw e}
+  const uid=id();
+  const totalUsers=q('SELECT COUNT(*) n FROM users').n;
+  if(preview&&!adminRequest&&totalUsers>=50)fail(429,'Preview account limit reached.');
+  const isAdmin=preview?(adminRequest&&!q('SELECT 1 FROM users WHERE admin=1')?1:0):(totalUsers===0?1:0);
+  try{run('INSERT INTO users(id,username,display,salt,hash,admin,created) VALUES(?,?,?,?,?,?,?)',uid,u,display,salt,hash,isAdmin,now());}catch(e){if(e.code?.startsWith('ERR_SQLITE'))fail(409,'Login band');throw e}
   session(req,rep,uid);audit(uid,'register');
   return q('SELECT id,username,display,admin FROM users WHERE id=?',uid);
 });
