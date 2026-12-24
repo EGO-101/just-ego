@@ -46,3 +46,13 @@ Muhim: bu mustaqil boshqariladigan ishlab chiquvchi versiyasi, ommaviy ishlab ch
 
 ## Render bepul preview
 Bepul Render diski vaqtinchalik: uyqu, restart yoki deploy natijasida hisoblar, xabarlar va fayllar yo'qoladi. Render preview rejimida hamma oddiy foydalanuvchilar kodsiz ro'yxatdan o'tadi (50 ta hisobgacha); birinchi administrator avtomatik berilmaydi, faqat mavjud administrator kodi bilan bir marta ochiladi. Fayl maksimal 100 MiB, foydalanuvchi kvotasi 300 MiB, umumiy kvota 1 GiB. Administrator kodini faqat Render Environment panelida saqlang; GitHubga yozmang. Faqat sinov fayllaridan foydalaning. Doimiy 20 GiB ishlatish uchun pullik disk yoki alohida object storage bilan integratsiya va xavfsizlik auditi kerak.
+
+
+## Media va akademiya rejimi (v1.1)
+- Ovozli va video xabar: mikrofon/kamera faqat foydalanuvchi Start tugmasini bosganda brauzer ruxsati bilan ochiladi. 60 soniya / 20 MiB. To'xtatish, ko'rib chiqish, qayta yozish, bekor qilish va yuborish. Yozuvlar avvalgi SHA-256 va uzilishni tiklaydigan fayl protokoli orqali uzatiladi.
+- 96 ta vizual emoji-stiker, 6 toifa; xabar sifatida saqlanadi; offline navbat bilan ishlaydi.
+- Administrator paneli: umumiy statistika, hisoblar, admin roli berish/bekor qilish, bloklash/ochish, ismni yangilash, sessiyani yopish, yangi ro'yxatdan o'tish/xabar/uzatma tugmalarini boshqarish, kvota, faol uzatmani bekor qilish, audit. O'z admin rolini bekor qilish va oxirgi faol administratorni olib tashlash himoyalangan.
+- O'quv guruhi yaratishda Ustoz nazorati belgilansa, administrator ko'rinadigan ishtirokchi sifatida qo'shilishi va tartibni nazorat qilishi mumkin. Ustozning xabari uning haqiqiy nomi bilan chiqadi; moderatsiya qilingan xabar belgilanadi. Shaxsiy chatlar admin uchun ham a'zolik tekshiruvi bilan yopiq.
+- Parollar xeshlangan; administrator parol yoki xeshni ko'rmaydi, boshqa shaxs nomidan yozmaydi. Foydalanuvchi joriy parolini bilgan holda parolini almashtirishi mumkin; sessiyalari bekor qilinadi. Unutilgan parolni verified recovery channel orqali tiklash keyingi bosqich.
+- Preview administrator kodi faqat birinchi administrator huquqini olish uchun: Sozlamalar -> Administrator kodi. Agar admin allaqachon mavjud bo'lsa, u kerakli ustoz hisobiga admin rolini beradi. Oddiy signup kodsiz.
+- Academy test: node --test tests/academy.test.mjs. Browser test: python tests/media-browser.py (Windows Chrome + Python Playwright). Browser test sun'iy kamera/mikrofon va vaqtinchalik lokal ma'lumotlar bilan; haqiqiy foydalanuvchi qurilmalarini ishlatmaydi.

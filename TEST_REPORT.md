@@ -30,3 +30,10 @@ Muhit: Linux cloud development; Node.js 24.24.0, Chromium 158 headless, ikkita a
 - Mustaqil penetration test va xavfsizlik auditi talab qilinadi.
 
 Final release: production-only runtime bilan 100 MiB regressiya testi (3.00 s), admin bloklash/ochish va sessiya bekor qilish PASS.
+
+
+## 2026-12-25 — v1.1
+- Windows Node 26: 100 MiB regressive upload/restart/download SHA-256, group, membership, authentication: PASS.
+- Academy API: supervised class membership, teacher sender identity, ordinary moderation denied, teacher classroom moderation, private conversation no access, admin role grant/revoke, maintenance, own password change: PASS.
+- Real local Chrome in two isolated browser contexts: sticker delivered, synthetic browser mic/camera voice and video recording, review, upload, recipient media metadata: PASS. No page errors. Real microphones/cameras not used.
+- Vite production build: PASS.
