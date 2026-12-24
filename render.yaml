@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: just-ego-preview
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOW_INSECURE_LAN
+        value: "yes"
+      - key: SECURE_COOKIE
+        value: "yes"
+      - key: RENDER_PREVIEW
+        value: "yes"
+      - key: REGISTRATION_TOKEN
+        sync: false
